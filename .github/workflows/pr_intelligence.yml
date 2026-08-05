@@ -1,0 +1,38 @@
+name: PR Intelligence
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+# We need write permissions to post a comment
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  analyze_and_report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Unit Tests
+        run: pytest test_analyzer.py
+
+      - name: Generate and Post PR Comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Run the python script and save output to a markdown file
+          python generate_report.py > report.md
+          
+          # Use GitHub CLI (pre-installed on runners) to post the comment!
+          gh pr comment ${{ github.event.pull_request.number }} --body-file report.md
