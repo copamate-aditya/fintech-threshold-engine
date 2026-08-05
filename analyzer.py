@@ -10,7 +10,8 @@ mock_rates = {
 # The thresholds we want to track
 THRESHOLDS = {
     "AUD_USD": 0.64,
-    "AUD_CAD": 0.90
+    "AUD_CAD": 0.90,
+    "AUD_EUR": 0.62
 }
 
 def check_breaches():
